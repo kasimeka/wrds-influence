@@ -321,8 +321,10 @@ bounds are asserted, and no lifecycle is spread across loose flags.
   - Ruby: Sorbet at `typed: strict` (or RBS with Steep), plus RuboCop with the strict cops enabled.
   - Shell: shellcheck at its strictest (`--enable=all`), `set -euo pipefail` in every script.
 - **Format automatically.** One formatter per language, configured in the repo (`.clang-format`, `rustfmt.toml`,
-  fourmolu or ormolu, ruff format, StyLua, RuboCop, ktfmt, prettier), run by a pre-commit hook and checked in CI. Formatting is never
+  fourmolu or ormolu, ruff format, StyLua, RuboCop, ktfmt, prettier), run by a pre-push hook and checked in CI. Formatting is never
   reviewed by hand.
+- **Never add pre-commit hooks; respect existing ones.** They slow every commit: put local checks in a pre-push
+  hook and the rest in CI. In a repo that already has pre-commit hooks, let them run and fix what they flag.
 - **Audit dependencies.** Licence, advisory, and unused-dependency checks in CI (`cargo deny`, `cargo machete`,
   `pip-audit`, `deptry`, the platform's equivalent).
 - **Put the tools in the dev shell.** Compilers, linters, formatters, and profilers pinned in the project's
