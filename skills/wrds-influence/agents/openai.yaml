@@ -1,0 +1,5 @@
+interface:
+  display_name: "wrd's Influence"
+  short_description: "House style: slices, functional core, static memory, strict toolchains"
+policy:
+  allow_implicit_invocation: true
