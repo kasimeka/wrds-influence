@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "wrds-influence",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "displayName": "wrd's Influence",
   "description": "House style for structuring and writing code: vertical slices, a functional core in an imperative shell, types that make invalid states unrepresentable, static allocation with bounded everything, and strict, up-to-date toolchains.",
   "author": {

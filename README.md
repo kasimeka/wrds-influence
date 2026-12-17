@@ -23,7 +23,11 @@ The plugin asks the agent to load the skill at every session start and `/clear`,
 
 ### Grok Build
 
-The CLI picks up the Claude Code install, or install from `/plugins`. The desktop app loads the repo as an [Agent Plugin](https://agent-plugins.org). Grok loads the skill on demand only, not at every session start.
+The CLI picks up the Claude Code install, or install from `/plugins`; it loads the skill on demand only. The desktop app loads the repo as an [Agent Plugin](https://agent-plugins.org) and asks the agent to load the skill at session start.
+
+### Antigravity
+
+`agy plugin install https://github.com/kasimeka/wrds-influence`. The agent is asked to load the skill at session start; Antigravity has no compaction hook.
 
 ### OpenCode
 
@@ -45,6 +49,7 @@ Copy or symlink `skills/wrds-influence/` into the agent's skills directory, for 
 
 ```text
 plugin.json          # Agent Plugins manifest
+hooks.json           # Agent Plugins SessionStart: asks the agent to load the skill
 .claude-plugin/
   plugin.json        # Claude Code plugin manifest
   marketplace.json   # single-plugin marketplace pointing at this repo
@@ -62,5 +67,6 @@ LICENSE              # CC BY 4.0
 ```sh
 claude plugin validate . --strict
 uvx check-jsonschema --schemafile https://agent-plugins.org/schemas/1.1.0/plugin.schema.json plugin.json
+uvx check-jsonschema --schemafile https://agent-plugins.org/schemas/1.1.0/hooks.schema.json hooks.json
 uvx --from 'git+https://github.com/agentskills/agentskills#subdirectory=skills-ref' skills-ref validate skills/wrds-influence
 ```
