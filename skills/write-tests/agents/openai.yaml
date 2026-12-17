@@ -1,0 +1,5 @@
+interface:
+  display_name: "Write Tests"
+  short_description: "Hermetic tests: same result alone, in any order, in parallel, on any date"
+policy:
+  allow_implicit_invocation: true

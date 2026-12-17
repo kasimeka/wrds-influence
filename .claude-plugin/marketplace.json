@@ -1,6 +1,6 @@
 {
   "name": "wrds-influence",
-  "description": "kasimeka's house-style skill for coding agents.",
+  "description": "kasimeka's house-style skills for coding agents.",
   "owner": {
     "name": "kasimeka",
     "url": "https://github.com/kasimeka"
@@ -9,7 +9,7 @@
     {
       "name": "wrds-influence",
       "source": "./",
-      "description": "House style for structuring and writing code: vertical slices, functional core, invalid states unrepresentable, static memory, strict toolchains."
+      "description": "House style for structuring, writing and testing code: vertical slices, functional core, invalid states unrepresentable, static memory, strict toolchains, hermetic tests."
     }
   ]
 }

@@ -3,7 +3,7 @@
   "name": "wrds-influence",
   "version": "1.8.0",
   "displayName": "wrd's Influence",
-  "description": "House style for structuring and writing code: vertical slices, a functional core in an imperative shell, types that make invalid states unrepresentable, static allocation with bounded everything, and strict, up-to-date toolchains.",
+  "description": "House style for structuring, writing and testing code: vertical slices, a functional core in an imperative shell, types that make invalid states unrepresentable, static allocation with bounded everything, strict toolchains, and hermetic tests.",
   "author": {
     "name": "kasimeka",
     "url": "https://github.com/kasimeka"
