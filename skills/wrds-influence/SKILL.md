@@ -25,75 +25,6 @@ language with that language's own primitives and idioms (Python's `dataclass(fro
 typing; Kotlin's `data class`, sealed types, `when`; TypeScript's discriminated unions, `readonly`), never by
 porting another language's library or syntax across.
 
-## Slices
-
-Organise by feature, not by layer. A **slice** holds one feature end to end: entry points, logic, state, and
-platform glue.
-
-- **A slice owns its entry points.** Whatever the outside world calls (HTTP handlers, FFI/JNI natives, CLI
-  subcommands, message consumers) is registered by the slice itself. The host lists slices in **one registration
-  list** (`main`, `JNI_OnLoad`, a router table, `Program.cs`); adding a slice touches that list and nothing else.
-- **Slices meet through contracts.** A slice publishes a small facade (a header, a module's export list, Rust's
-  `pub use` in `mod.rs`, Haskell's module export list, Python's `__all__`) and keeps everything else private.
-  Other slices call only the facade. If two slices need a lot of each other, they are one slice, or the shared
-  part is a third.
-- **Shared plumbing lives in one infrastructure place** (`common/`, `infra/`): shims, registries, I/O helpers that
-  no feature owns. Infrastructure depends on no slice.
-- **Mirror slice names across languages and trees.** A feature spanning languages gets a folder or package with
-  the same name on each side, so one name finds every half. Pick names valid everywhere (no dashes).
-- **Optional features compile out.** A switchable feature gets a build flag, on by default (a Cargo feature, a
-  CMake option, a preprocessor define, an extra in `pyproject.toml`). Off, its sources are excluded and a tiny
-  stand-in keeps the contract ("never active" stubs); its settings are hidden by the same flag. Build the off
-  configuration whenever the contract changes.
-- **Delete what the product does not need.** Dead platform code, unused settings, switches nothing reads: remove
-  them and their plumbing.
-
-Done when: every changed behaviour lives in exactly one slice, every cross-slice call goes through a published
-facade, and the registration list is the only shared file a new slice touched.
-
-## Functional core, imperative shell
-
-Each slice splits into a **core** and a **shell**:
-
-- **Core (pure):** values in, values out—decisions, rules, transformations, layout maths, parsing. No I/O,
-  clocks, globals, unnecessary allocation, or mutation of inputs.
-- **Shell (imperative):** thin edge layer that performs effects—reads inputs, calls the core, applies the result
-  (writes, draws, sends, registers callbacks), and holds required mutable state.
-
-Haskell makes the split a type (`IO` lives only in the shell); elsewhere it is a discipline. When code mixes the
-two, split it: pull the decision into a pure function over a plain data type (a `State`, a `Budget`, a `Plan`,
-named after the decision it feeds), and leave a shell that gathers that data and acts on the result.
-
-Write the core with the **language's own functional tools**:
-
-- **Immutable by default.** Bindings, fields, and parameters are read-only unless a local accumulator is clearly
-  simpler (`let` over `let mut`, `const`/`constexpr`, `val`, frozen dataclasses). Take shared borrows or const
-  references in; return new values out. Mutable access belongs to the shell.
-- **Expressions over statements.** `match`, `case`, `if`, and blocks yield values: `let x = match …` and
-  `x = case … of` over a variable assigned in each branch. A choice with two arms is an `if` expression, never a
-  two-arm `when`/`match`/`switch`: `val mode = if (tty) Mode.Raw else Mode.Piped`, not
-  `when { tty -> Mode.Raw; else -> Mode.Piped }`; keep `when`/`match` for three or more arms or for exhaustive
-  matching over a sum type. Early returns and guard clauses for the one-condition case (`let … else`, `guard`).
-- **Pipelines over loops.** Map, filter, fold, find, zip, windows: iterator adapters (Rust), list functions
-  (Haskell), ranges and `<algorithm>` (C++), comprehensions and `itertools` (Python). They say what is computed.
-  Structural `for`/`if` remain fine when a pipeline would be harder to read.
-- **Absence and failure are values of the language's own types.** `Option`/`Result` with `?` (Rust),
-  `Maybe`/`Either` (Haskell), `std::optional`/`std::expected` (C++), `None` plus exceptions at the shell or a
-  returned union (Python). No home-made wrapper types, no monad libraries bolted onto a language that lacks them,
-  no arity rules, no point-free contortions. Panicking accessors (`unwrap`, `fromJust`, `.value()`) only where an
-  invariant is proven, with the reason written beside it.
-- **Tables over branches.** A constant array, a map, or an enum carrying data replaces a ladder of conditions
-  that only pick values; compute tables at compile time where the language allows (`const fn`, `constexpr`,
-  module-level constants).
-- **Pure functions take data, not context.** A core function takes the few fields it needs or a small value type
-  built for it, never the whole application object.
-- **Capabilities, not hierarchies.** Abstract the shell behind a small interface the slice defines and the
-  platform implements (a trait, a type class, a concept or pure-virtual interface, a `Protocol`); compose with
-  generics and plain functions rather than inheritance chains.
-
-Done when: every decision in the change can be called with plain values and returns plain values, and every
-effect sits in a shell function that does little besides gather, call, and apply.
-
 ## Make invalid states unrepresentable
 
 Encode invariants in types so invalid values cannot be constructed. If a type allows meaningless states, tighten
@@ -168,6 +99,75 @@ the type instead of documenting restrictions or adding runtime guards at call si
 Done when: no type in the change admits a value the code would treat as an error, a placeholder, or "not set";
 input is parsed into checked types at the edge; and adding a variant to any changed sum type fails the build
 wherever it must be handled.
+
+## Slices
+
+Organise by feature, not by layer. A **slice** holds one feature end to end: entry points, logic, state, and
+platform glue.
+
+- **A slice owns its entry points.** Whatever the outside world calls (HTTP handlers, FFI/JNI natives, CLI
+  subcommands, message consumers) is registered by the slice itself. The host lists slices in **one registration
+  list** (`main`, `JNI_OnLoad`, a router table, `Program.cs`); adding a slice touches that list and nothing else.
+- **Slices meet through contracts.** A slice publishes a small facade (a header, a module's export list, Rust's
+  `pub use` in `mod.rs`, Haskell's module export list, Python's `__all__`) and keeps everything else private.
+  Other slices call only the facade. If two slices need a lot of each other, they are one slice, or the shared
+  part is a third.
+- **Shared plumbing lives in one infrastructure place** (`common/`, `infra/`): shims, registries, I/O helpers that
+  no feature owns. Infrastructure depends on no slice.
+- **Mirror slice names across languages and trees.** A feature spanning languages gets a folder or package with
+  the same name on each side, so one name finds every half. Pick names valid everywhere (no dashes).
+- **Optional features compile out.** A switchable feature gets a build flag, on by default (a Cargo feature, a
+  CMake option, a preprocessor define, an extra in `pyproject.toml`). Off, its sources are excluded and a tiny
+  stand-in keeps the contract ("never active" stubs); its settings are hidden by the same flag. Build the off
+  configuration whenever the contract changes.
+- **Delete what the product does not need.** Dead platform code, unused settings, switches nothing reads: remove
+  them and their plumbing.
+
+Done when: every changed behaviour lives in exactly one slice, every cross-slice call goes through a published
+facade, and the registration list is the only shared file a new slice touched.
+
+## Functional core, imperative shell
+
+Each slice splits into a **core** and a **shell**:
+
+- **Core (pure):** values in, values out—decisions, rules, transformations, layout maths, parsing. No I/O,
+  clocks, globals, unnecessary allocation, or mutation of inputs.
+- **Shell (imperative):** thin edge layer that performs effects—reads inputs, calls the core, applies the result
+  (writes, draws, sends, registers callbacks), and holds required mutable state.
+
+Haskell makes the split a type (`IO` lives only in the shell); elsewhere it is a discipline. When code mixes the
+two, split it: pull the decision into a pure function over a plain data type (a `State`, a `Budget`, a `Plan`,
+named after the decision it feeds), and leave a shell that gathers that data and acts on the result.
+
+Write the core with the **language's own functional tools**:
+
+- **Immutable by default.** Bindings, fields, and parameters are read-only unless a local accumulator is clearly
+  simpler (`let` over `let mut`, `const`/`constexpr`, `val`, frozen dataclasses). Take shared borrows or const
+  references in; return new values out. Mutable access belongs to the shell.
+- **Expressions over statements.** `match`, `case`, `if`, and blocks yield values: `let x = match …` and
+  `x = case … of` over a variable assigned in each branch. A choice with two arms is an `if` expression, never a
+  two-arm `when`/`match`/`switch`: `val mode = if (tty) Mode.Raw else Mode.Piped`, not
+  `when { tty -> Mode.Raw; else -> Mode.Piped }`; keep `when`/`match` for three or more arms or for exhaustive
+  matching over a sum type. Early returns and guard clauses for the one-condition case (`let … else`, `guard`).
+- **Pipelines over loops.** Map, filter, fold, find, zip, windows: iterator adapters (Rust), list functions
+  (Haskell), ranges and `<algorithm>` (C++), comprehensions and `itertools` (Python). They say what is computed.
+  Structural `for`/`if` remain fine when a pipeline would be harder to read.
+- **Absence and failure are values of the language's own types.** `Option`/`Result` with `?` (Rust),
+  `Maybe`/`Either` (Haskell), `std::optional`/`std::expected` (C++), `None` plus exceptions at the shell or a
+  returned union (Python). No home-made wrapper types, no monad libraries bolted onto a language that lacks them,
+  no arity rules, no point-free contortions. Panicking accessors (`unwrap`, `fromJust`, `.value()`) only where an
+  invariant is proven, with the reason written beside it.
+- **Tables over branches.** A constant array, a map, or an enum carrying data replaces a ladder of conditions
+  that only pick values; compute tables at compile time where the language allows (`const fn`, `constexpr`,
+  module-level constants).
+- **Pure functions take data, not context.** A core function takes the few fields it needs or a small value type
+  built for it, never the whole application object.
+- **Capabilities, not hierarchies.** Abstract the shell behind a small interface the slice defines and the
+  platform implements (a trait, a type class, a concept or pure-virtual interface, a `Protocol`); compose with
+  generics and plain functions rather than inheritance chains.
+
+Done when: every decision in the change can be called with plain values and returns plain values, and every
+effect sits in a shell function that does little besides gather, call, and apply.
 
 ## Ownership, conversions, and unsafe code
 
