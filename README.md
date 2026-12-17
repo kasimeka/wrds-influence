@@ -19,7 +19,7 @@ The skill itself is [`skills/wrds-influence/SKILL.md`](skills/wrds-influence/SKI
 /plugin install wrds-influence@wrds-influence
 ```
 
-The plugin loads the whole skill at every session start, resume and `/clear`, and again after every compaction.
+The plugin asks the agent to load the skill at every session start and `/clear`, and tells it to reload the skill after every compaction.
 
 ### Grok Build
 
@@ -50,8 +50,7 @@ plugin.json          # Agent Plugins manifest
   marketplace.json   # single-plugin marketplace pointing at this repo
 assets/icon.png
 hooks/
-  hooks.json         # SessionStart: startup, resume, clear, compact
-  inject-skill.sh    # prints one part of the SKILL.md body (hooks cap output at 10k chars)
+  hooks.json         # SessionStart: load the skill on startup and clear, reload it after compaction
 skills/wrds-influence/
   SKILL.md           # the skill
   agents/openai.yaml # Codex display metadata

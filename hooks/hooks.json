@@ -2,13 +2,21 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume|clear|compact",
+        "matcher": "startup|clear",
         "hooks": [
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/inject-skill.sh\" 1 5" },
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/inject-skill.sh\" 2 5" },
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/inject-skill.sh\" 3 5" },
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/inject-skill.sh\" 4 5" },
-          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/inject-skill.sh\" 5 5" }
+          {
+            "type": "command",
+            "command": "echo 'Load the wrds-influence:wrds-influence skill now with the Skill tool. It applies to all code work in this session.'"
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'The context was just compacted, so you must reload the wrds-influence:wrds-influence skill now with the Skill tool before continuing.'"
+          }
         ]
       }
     ]
