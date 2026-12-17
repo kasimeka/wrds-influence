@@ -197,6 +197,10 @@ hook, and every unchecked block sits behind a safe API with its invariant writte
   and memory are often stale. For "which tool" or "which approach", look at the current options and recent
   opinions from people who have used them, then pick one and say why. A cutting-edge or experimental option is a
   fair pick when it fits better; name the risk it carries.
+- **Find out why a tool behaves that way before changing it.** When a tool we use misbehaves or fights our setup,
+  read its GitHub issues and PRs, open and closed, before overriding a default or patching around it: maintainers
+  explain there why the behaviour exists and what breaks without it, which docs rarely do. Prefer adapting our side
+  to the intended behaviour over overriding it.
 - **Edit with the harness's edit tool, search with the fast tools.** Not `sed -i`, heredocs, or scripts that rewrite
   files. `rg` over `grep`, `fd` over `find`.
 - **Interruptions add work, they don't stop it.** Handle the new request alongside the current one and keep both
