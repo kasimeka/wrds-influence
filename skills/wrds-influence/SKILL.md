@@ -80,13 +80,19 @@ the type instead of documenting restrictions or adding runtime guards at call si
   `newtype UserId = UserId Int`, a C++ `struct Pixels { float v; }`, Kotlin `@JvmInline value class`, `NewType` in
   Python), including units and coordinate spaces (`Meters` vs `Feet`, screen vs world vs texture coordinates,
   milliseconds vs frames), so mixing them is a type error and conversions are named functions.
+- **Units and qualifiers go last in names**, most significant word first: `latency_ms_max`, not `max_latency_ms`.
+  Casing follows the language (`latencyMsMax`).
 - **Typed ids and indices.** An index into a pool, a handle, or a database id gets its own type per thing it
-  points to, so a car index cannot index the pedestrian pool.
+  points to, so a car index cannot index the pedestrian pool. An index, a count and a size are distinct types too,
+  the usual source of off-by-one errors, converted only by named functions; every division states its rounding
+  (`div_ceil`, `div_euclid`, `//`).
 - **Whole values or none.** No half-built objects: a constructor or factory returns a complete, valid value, or
   fails. No two-phase `init()`, no fields filled in later and read as "not yet set"; build the parts first, then
   the value.
 - **Invariants survive change.** Fields that must agree are private and changed only through operations that
   keep them consistent; immutable values preserve their invariants automatically.
+- **Check close to use.** Smallest scope, no variable before it is needed, and no duplicated or aliased state, so
+  nothing drifts between a check and its use: the TOCTOU (time-of-check to time-of-use) gap, in your own code.
 
 **Then let the compiler check every use:**
 
@@ -98,7 +104,8 @@ the type instead of documenting restrictions or adding runtime guards at call si
 
 Done when: no type in the change admits a value the code would treat as an error, a placeholder, or "not set";
 input is parsed into checked types at the edge; and adding a variant to any changed sum type fails the build
-wherever it must be handled.
+wherever it must be handled; names carry their unit last, and no index, count or size mixes with another
+without a named conversion.
 
 ## Slices
 
@@ -133,7 +140,8 @@ Each slice splits into a **core** and a **shell**:
 - **Core (pure):** values in, values out—decisions, rules, transformations, layout maths, parsing. No I/O,
   clocks, globals, unnecessary allocation, or mutation of inputs.
 - **Shell (imperative):** thin edge layer that performs effects—reads inputs, calls the core, applies the result
-  (writes, draws, sends, registers callbacks), and holds required mutable state.
+  (writes, draws, sends, registers callbacks), and holds required mutable state. It runs at its own pace,
+  queueing and batching external events instead of reacting to each one, within the limits below.
 
 Haskell makes the split a type (`IO` lives only in the shell); elsewhere it is a discipline. When code mixes the
 two, split it: pull the decision into a pure function over a plain data type (a `State`, a `Budget`, a `Plan`,
@@ -160,6 +168,8 @@ Write the core with the **language's own functional tools**:
 - **Tables over branches.** A constant array, a map, or an enum carrying data replaces a ladder of conditions
   that only pick values; compute tables at compile time where the language allows (`const fn`, `constexpr`,
   module-level constants).
+- **One function owns the branching.** The parent holds the `if`s, the `match`es and the state; helpers compute
+  what should change and return it, so `if`s move up, `for`s move down, and leaf functions stay pure.
 - **Pure functions take data, not context.** A core function takes the few fields it needs or a small value type
   built for it, never the whole application object.
 - **Capabilities, not hierarchies.** Abstract the shell behind a small interface the slice defines and the
@@ -167,7 +177,8 @@ Write the core with the **language's own functional tools**:
   generics and plain functions rather than inheritance chains.
 
 Done when: every decision in the change can be called with plain values and returns plain values, and every
-effect sits in a shell function that does little besides gather, call, and apply.
+effect sits in a shell function that does little besides gather, call, and apply; each decision's branching sits
+in one parent function, and external events are queued, not handled inline.
 
 ## Ownership, conversions, and unsafe code
 
@@ -270,12 +281,21 @@ Treat allocation as a deliberate design choice (TigerBeetle / Zig style):
   (Zig's allocator argument, a `bumpalo` arena, `std::pmr` resources, a caller-supplied output buffer); hidden
   allocation in a hot path is a defect. Return results into caller-provided storage instead of fresh containers
   where the call is frequent.
+- **Sketch performance before building.** The big wins are made in design, before there is anything to measure;
+  fixing it after profiling is harder and gains less. Sketch the bandwidth and latency each design needs on the back
+  of an envelope, roughly right is enough, then optimise the slowest resource first: network, then disk, then
+  memory, then CPU, weighted by how often each is used. A cache miss repeated enough times costs as much as a disk
+  sync.
 - **Hot paths are allocation-free and measured.** Per-frame, per-sample, per-request, and audio callbacks touch no
   allocator, take no locks they can avoid, and copy no more than they must. Verify with an allocation counter or a
   profiler (`dhat`, heaptrack, simpleperf), not by reading the code.
 - **Assert invariants densely.** Preconditions, postconditions, and bounds as assertions that stay on in release
   where they are cheap (TigerBeetle averages two per function); a violated assertion is a crash with a message,
-  never undefined behaviour or silent corruption.
+  never undefined behaviour or silent corruption. Assertions catch programmer errors; operating errors (bad input,
+  a full disk, a dropped connection) are expected, and are handled as values (see "Absence and
+  failure are values"). Assert the positive space and the negative space; check each property on two code paths,
+  such as before writing and after reading; split `assert(a and b)` into two asserts; assert how compile-time
+  constants relate.
 - **Data layout follows access.** Contiguous arrays over pointer-chasing; structs of arrays for hot loops over a
   few fields; indices into a pool over owning pointers between objects.
 - **Make implicit state machines explicit.** Spot them by their symptoms: several booleans read together
@@ -286,7 +306,7 @@ Treat allocation as a deliberate design choice (TigerBeetle / Zig style):
   event), asserts each transition is legal, and is the only writer of the state.
 
 Done when: the steady state allocates nothing (measured), every buffer, queue, and loop has a named bound, those
-bounds are asserted, and no lifecycle is spread across loose flags.
+bounds are asserted, every key property is asserted on two paths, and no lifecycle is spread across loose flags.
 
 ## Toolchains: newest, optimised, strict, formatted
 
@@ -299,6 +319,8 @@ bounds are asserted, and no lifecycle is spread across loose flags.
   target allows (C++23, the current Rust edition, GHC's current release with `GHC2024`, the latest Python and
   Kotlin). Upgrades go in their own commits, pinned (lockfiles, `rust-toolchain.toml`, `flake.lock`) so builds
   reproduce.
+- **Pass library options explicitly** at the call site, so a library's new defaults can't change behaviour after
+  an upgrade.
 - **Optimise release builds.** Optimisation level up (`-O2`/`-O3`, `--release` with `lto` and `codegen-units = 1`,
   GHC `-O2`, R8 and resource shrinking), link-time optimisation where it builds, `panic = "abort"`/`-fno-exceptions`
   where unwinding is unused, debug info kept separately so profilers still symbolise, symbol visibility hidden by
