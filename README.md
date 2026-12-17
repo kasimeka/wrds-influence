@@ -12,57 +12,51 @@ The skill itself is [`skills/wrds-influence/SKILL.md`](skills/wrds-influence/SKI
 
 ## Install
 
-The repository is private, so installing needs git access to it: an SSH key or a `gh`-authenticated HTTPS credential.
-
 ### Claude Code
-
-The repo is a plugin and its own marketplace:
 
 ```text
 /plugin marketplace add kasimeka/wrds-influence
 /plugin install wrds-influence@wrds-influence
 ```
 
-From a shell: `claude plugin marketplace add kasimeka/wrds-influence`, then `claude plugin install wrds-influence@wrds-influence`.
+The plugin loads the whole skill at every session start, resume and `/clear`, and again after every compaction.
 
 ### Grok Build
 
-The CLI reads Claude Code marketplaces and plugins without extra setup, so a Claude Code install is picked up. You can also install it from Grok's own marketplace, at `/plugins`. The desktop app loads the repo as an [Agent Plugin](https://agent-plugins.org) through the root `plugin.json`.
+The CLI picks up the Claude Code install, or install from `/plugins`. The desktop app loads the repo as an [Agent Plugin](https://agent-plugins.org). Grok loads the skill on demand only, not at every session start.
 
 ### OpenCode
 
-OpenCode plugins are code packages, so this repo installs in OpenCode as a skill source, not as a plugin. Clone the repo and add its `skills/` directory to `opencode.jsonc`:
+Clone the repo, then add one of these to `opencode.jsonc`:
 
 ```jsonc
-{
-  "$schema": "https://opencode.ai/config.json",
-  "skills": ["~/work/wrds-influence/skills"]
-}
+// on demand
+"skills": ["<clone>/skills"]
+
+// always in effect, survives compaction
+"instructions": ["<clone>/skills/wrds-influence/SKILL.md"]
 ```
 
 ### Other agents
 
-Any agent that reads the Agent Skills format can use the skill directory as it is. Copy or symlink `skills/wrds-influence/` into the agent's skills directory, for example `~/.agents/skills/wrds-influence`. OpenCode, Grok Build and Codex all read that directory. `agents/openai.yaml` carries the display name and invocation policy for Codex.
+Copy or symlink `skills/wrds-influence/` into the agent's skills directory, for example `~/.agents/skills/`.
 
 ## Layout
 
 ```text
-plugin.json          # Agent Plugins manifest (portable: Grok Build, other clients)
+plugin.json          # Agent Plugins manifest
 .claude-plugin/
   plugin.json        # Claude Code plugin manifest
   marketplace.json   # single-plugin marketplace pointing at this repo
-assets/
-  icon.png
-skills/
-  wrds-influence/
-    SKILL.md         # the skill (Agent Skills format)
-    agents/openai.yaml
+assets/icon.png
+hooks/
+  hooks.json         # SessionStart: startup, resume, clear, compact
+  inject-skill.sh    # prints one part of the SKILL.md body (hooks cap output at 10k chars)
+skills/wrds-influence/
+  SKILL.md           # the skill
+  agents/openai.yaml # Codex display metadata
 LICENSE              # CC BY 4.0
 ```
-
-## License
-
-[CC BY 4.0](LICENSE).
 
 ## Validate
 
