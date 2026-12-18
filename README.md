@@ -73,8 +73,10 @@ LICENSE              # CC BY 4.0
 
 ```sh
 claude plugin validate . --strict
-uvx check-jsonschema --schemafile https://agent-plugins.org/schemas/1.1.0/plugin.schema.json plugin.json
-uvx check-jsonschema --schemafile https://agent-plugins.org/schemas/1.1.0/hooks.schema.json hooks.json
-uvx --from 'git+https://github.com/agentskills/agentskills#subdirectory=skills-ref' skills-ref validate skills/wrds-influence
-uvx --from 'git+https://github.com/agentskills/agentskills#subdirectory=skills-ref' skills-ref validate skills/write-tests
+for f in plugin hooks; do
+  curl -fsSLo "/tmp/$f.schema.json" "https://agent-plugins.org/schemas/1.1.0/$f.schema.json"
+  pnpm dlx @sourcemeta/jsonschema validate "/tmp/$f.schema.json" "$f.json"
+done
+pnpm dlx skills-ref validate skills/wrds-influence
+pnpm dlx skills-ref validate skills/write-tests
 ```
