@@ -62,6 +62,12 @@ the type instead of documenting restrictions or adding runtime guards at call si
   Python), typestate orders the calls but cannot stop a stale value being reused: return the next state from each
   transition, keep constructors private so the only way into a state is its transition, and let the old reference
   go out of scope at the call site.
+- **Make implicit state machines explicit.** Spot them by their symptoms: several booleans read together
+  (`started && !paused && !exited`), nullable fields that mark a phase, an `int phase`/`mode`, counters or
+  timestamps doubling as modes, "first time" flags, callbacks that check what already happened. Replace them with
+  one state value: an enum, or a tagged union when states carry data (`enum(u8)`/`union(enum)` in Zig, Rust
+  `enum`, C++ `enum class` or `std::variant`), and one transition function that switches exhaustively on (state,
+  event), asserts each transition is legal, and is the only writer of the state.
 - **Collections that hold their invariants.** A map keyed by id rather than a list searched by a field; a set
   where entries are unique; a non-empty type (`NonEmpty`, `(T, Vec<T>)`) where at least one element is required;
   a fixed-size array where the count is fixed.
@@ -104,8 +110,8 @@ the type instead of documenting restrictions or adding runtime guards at call si
 
 Done when: no type in the change admits a value the code would treat as an error, a placeholder, or "not set";
 input is parsed into checked types at the edge; and adding a variant to any changed sum type fails the build
-wherever it must be handled; names carry their unit last, and no index, count or size mixes with another
-without a named conversion.
+wherever it must be handled; no lifecycle is spread across loose flags; names carry their unit last, and no index,
+count or size mixes with another without a named conversion.
 
 ## Slices
 
@@ -298,15 +304,9 @@ Treat allocation as a deliberate design choice (TigerBeetle / Zig style):
   constants relate.
 - **Data layout follows access.** Contiguous arrays over pointer-chasing; structs of arrays for hot loops over a
   few fields; indices into a pool over owning pointers between objects.
-- **Make implicit state machines explicit.** Spot them by their symptoms: several booleans read together
-  (`started && !paused && !exited`), nullable fields that mark a phase, an `int phase`/`mode`, counters or
-  timestamps doubling as modes, "first time" flags, callbacks that check what already happened. Replace them with
-  one state value: an enum, or a tagged union when states carry data (`enum(u8)`/`union(enum)` in Zig, Rust
-  `enum`, C++ `enum class` or `std::variant`), and one transition function that switches exhaustively on (state,
-  event), asserts each transition is legal, and is the only writer of the state.
 
 Done when: the steady state allocates nothing (measured), every buffer, queue, and loop has a named bound, those
-bounds are asserted, every key property is asserted on two paths, and no lifecycle is spread across loose flags.
+bounds are asserted, and every key property is asserted on two paths.
 
 ## Toolchains: newest, optimised, strict, formatted
 
