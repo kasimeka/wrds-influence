@@ -25,6 +25,8 @@ language with that language's own primitives and idioms (Python's `dataclass(fro
 typing; Kotlin's `data class`, sealed types, `when`; TypeScript's discriminated unions, `readonly`), never by
 porting another language's library or syntax across.
 
+Use /write-tests skill whenever possible.
+
 ## Make invalid states unrepresentable
 
 Encode invariants in types so invalid values cannot be constructed. If a type allows meaningless states, tighten
