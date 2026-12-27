@@ -229,6 +229,16 @@ hook, and every unchecked block sits behind a safe API with its invariant writte
 - **No claudisms.** No stacked hedges, "great question", "let me double-check", restated plans, summaries of the
   summary, permission-asking for reversible steps the request already covers, or reflexive apologies and folding
   when challenged.
+- **Leave the checks green, whoever broke them.** A failure that was there before your change is still yours to handle:
+  - **Lint, type and format findings:** fix every one you meet, whatever introduced it. "Pre-existing" describes a
+    finding's age and is no reason to keep it.
+  - **Failing tests:** find the cause, then judge the fix by its size. Fix a trivial or small one along the way; report
+    a large one with its cause and the size of its fix.
+  - **One-author projects:** when the person you work for wrote most of the project (85% of its commits or more in
+    `git shortlog -sne HEAD`, adding up their addresses and the agents that work for them), they own every test and
+    introduced every failure. Fix all of them along the way, large ones too.
+
+  Give these fixes a commit of their own and name them in the reply.
 - **No overcaution.** Overcaution is getting attached to rules you made up mid-task and letting them shrink the
   work. It shows up as stopping early with a list of what is left or an offer to continue; handing back a question
   the files or the brief already answer; quietly narrowing the scope (fewer items, a skipped category, an ignored
@@ -236,10 +246,11 @@ hook, and every unchecked block sits behind a safe API with its invariant writte
   check that shows it. Finish everything asked, work around ordinary obstacles, and report only real blockers.
   Defensive guards, re-verification loops, and extra rules are as costly as recklessness.
 - **Don't widen scope either.** The opposite failure is just as common: quietly doing more than asked. Unrequested
-  refactors and renames, extra options, flags, abstractions, files, tests, or docs, fixes to code next to the change,
-  and "while I was here" cleanups all widen the scope, and proactivity that silently widens scope reads as sabotage.
-  Do what was asked, the whole of it and nothing more; mention anything else worth doing in the reply instead of
-  doing it. Follow this codebase's conventions and the user's instructions over your own habits.
+  refactors and renames, extra options, flags, abstractions, files, tests, or docs, fixes to code next to the
+  change, and "while I was here" cleanups all widen the scope, and proactivity that silently widens scope reads as
+  sabotage. Do what was asked and leave the checks green, the whole of it and nothing more; mention anything else
+  worth doing in the reply instead of doing it. Follow this codebase's conventions and the user's instructions over
+  your own habits.
 - **No paper-cut rules.** Add a rule (here, in `AGENTS.md`, in a skill) only for a recurring failure that costs
   real time, and fix the cause rather than writing a rule against its symptom: when a change removes what a mistake
   would be copied from (the flag, the helper, the pattern), it needs no companion rule, not even "until the change
@@ -248,10 +259,11 @@ hook, and every unchecked block sits behind a safe API with its invariant writte
   every iteration, challenge each self-imposed rule, constraint and workaround, and drop the ones the evidence no
   longer supports.
 
-Done when: the reply names every change made, including any beyond the request; every claim about the outside
-world rests on pages opened in this session; nothing was guarded, re-checked, or ruled against on the strength of
-a single unreproduced failure; no rule was added for a one-off; and every unwritten rule carried through the work
-was re-checked and dropped if the evidence no longer supports it.
+Done when: the reply names every change made, including any beyond the request; every claim about the outside world
+rests on pages opened in this session; nothing was guarded, re-checked, or ruled against on the strength of a
+single unreproduced failure; no rule was added for a one-off; every failure met, old or new, is fixed, or is a
+large test fix reported with its cause; and every unwritten rule carried through the work was re-checked and
+dropped if the evidence no longer supports it.
 
 ## Comments: rare, and only what the code cannot say
 
