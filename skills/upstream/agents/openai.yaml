@@ -1,0 +1,5 @@
+interface:
+  display_name: "Upstream"
+  short_description: "Build on other people's code and stay able to take their next version"
+policy:
+  allow_implicit_invocation: true

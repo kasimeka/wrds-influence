@@ -1,0 +1,5 @@
+interface:
+  display_name: "Maestro"
+  short_description: "End-to-end flows that pass on iPhone and Android and fail only for real bugs"
+policy:
+  allow_implicit_invocation: true

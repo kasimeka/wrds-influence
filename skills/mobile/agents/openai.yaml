@@ -1,0 +1,5 @@
+interface:
+  display_name: "Mobile"
+  short_description: "Phone apps: native to each platform, fast, small, and seen on a device"
+policy:
+  allow_implicit_invocation: true

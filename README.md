@@ -1,6 +1,6 @@
 # wrds-influence
 
-Two [Agent Skills](https://agentskills.io) that teach coding agents my house style. `wrds-influence` covers structuring and writing code:
+[Agent Skills](https://agentskills.io) that teach coding agents my house style. `wrds-influence` covers structuring and writing code:
 
 - **vertical slices:** organise by feature; a slice owns its entry points and meets other slices only through small public contracts;
 - **functional core, imperative shell:** written with each language's own functional tools;
@@ -11,8 +11,14 @@ Two [Agent Skills](https://agentskills.io) that teach coding agents my house sty
 `write-tests` covers hermetic tests: the same result alone, in any order, in parallel, and on any date and machine,
 going red only when the product breaks.
 
-The skills are [`skills/wrds-influence/SKILL.md`](skills/wrds-influence/SKILL.md) and
-[`skills/write-tests/SKILL.md`](skills/write-tests/SKILL.md).
+Three more are for some projects only:
+
+- `mobile`: phone apps that feel native, stay fast and small, and are checked on a device, with references for Android,
+  iPhone and React Native;
+- `maestro`: end-to-end flows that hold on both platforms;
+- `upstream`: patches, forks, mods and ports of code that someone else owns.
+
+Each is in [`skills/`](skills), in a folder of its name.
 
 ## Install
 
@@ -23,7 +29,7 @@ The skills are [`skills/wrds-influence/SKILL.md`](skills/wrds-influence/SKILL.md
 /plugin install wrds-influence@wrds-influence
 ```
 
-The plugin asks the agent to load `wrds-influence` at every session start and `/clear`, and tells it to reload it after every compaction. `write-tests` loads on demand when its description matches the task.
+The plugin asks the agent to load `wrds-influence` at every session start and `/clear`, and tells it to reload it after every compaction. The others load on demand when their descriptions match the task.
 
 ### Grok Build
 
@@ -38,7 +44,7 @@ The CLI picks up the Claude Code install, or install from `/plugins`; it loads t
 Clone the repo, then add one of these to `opencode.jsonc`:
 
 ```jsonc
-// both skills, on demand
+// all skills, on demand
 "skills": ["<clone>/skills"]
 
 // wrds-influence always in effect, survives compaction
@@ -47,7 +53,7 @@ Clone the repo, then add one of these to `opencode.jsonc`:
 
 ### Other agents
 
-Copy or symlink `skills/wrds-influence/` and `skills/write-tests/` into the agent's skills directory, for example `~/.agents/skills/`.
+Copy or symlink the folders in `skills/` into the agent's skills directory, for example `~/.agents/skills/`.
 
 ## Layout
 
@@ -60,11 +66,9 @@ hooks.json           # Agent Plugins SessionStart: asks the agent to load the sk
 assets/icon.png
 hooks/
   hooks.json         # SessionStart: load the skill on startup and clear, reload it after compaction
-skills/wrds-influence/
+skills/<name>/
   SKILL.md           # the skill
-  agents/openai.yaml # Codex display metadata
-skills/write-tests/
-  SKILL.md           # hermetic tests
+  references/        # what only some tasks need, linked from SKILL.md
   agents/openai.yaml # Codex display metadata
 LICENSE              # CC BY 4.0
 ```
@@ -77,6 +81,5 @@ for f in plugin hooks; do
   curl -fsSLo "/tmp/$f.schema.json" "https://agent-plugins.org/schemas/1.1.0/$f.schema.json"
   pnpm dlx @sourcemeta/jsonschema validate "/tmp/$f.schema.json" "$f.json"
 done
-pnpm dlx skills-ref validate skills/wrds-influence
-pnpm dlx skills-ref validate skills/write-tests
+for skill in skills/*; do pnpm dlx skills-ref validate "$skill"; done
 ```
