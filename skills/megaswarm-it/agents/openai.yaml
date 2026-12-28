@@ -1,0 +1,5 @@
+interface:
+  display_name: "Megaswarm it"
+  short_description: "Research widely with a swarm of cheap subagents before planning"
+policy:
+  allow_implicit_invocation: true

@@ -26,6 +26,7 @@ typing; Kotlin's `data class`, sealed types, `when`; TypeScript's discriminated 
 porting another language's library or syntax across.
 
 Use /write-tests skill whenever possible.
+Use /megaswarm-it skill before planning, only when a problem is really hard or novel; ordinary lookups don't need it.
 
 ## Make invalid states unrepresentable
 

@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "wrds-influence",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "displayName": "wrd's Influence",
-  "description": "House style for structuring, writing and testing code: vertical slices, a functional core in an imperative shell, types that make invalid states unrepresentable, static allocation with bounded everything, strict toolchains, hermetic tests, phone apps, Maestro flows, and building on upstream code.",
+  "description": "House style for structuring, writing and testing code: vertical slices, a functional core in an imperative shell, types that make invalid states unrepresentable, static allocation with bounded everything, strict toolchains, hermetic tests, phone apps, Maestro flows, building on upstream code, and swarm research before planning.",
   "author": {
     "name": "kasimeka",
     "url": "https://github.com/kasimeka"
@@ -21,6 +21,7 @@
     "toolchains",
     "mobile",
     "maestro",
-    "patching"
+    "patching",
+    "research"
   ]
 }

@@ -9,7 +9,7 @@
     {
       "name": "wrds-influence",
       "source": "./",
-      "description": "House style for structuring, writing and testing code: vertical slices, functional core, invalid states unrepresentable, static memory, strict toolchains, hermetic tests, phone apps, Maestro flows, building on upstream code."
+      "description": "House style for structuring, writing and testing code: vertical slices, functional core, invalid states unrepresentable, static memory, strict toolchains, hermetic tests, phone apps, Maestro flows, building on upstream code, swarm research before planning."
     }
   ]
 }
