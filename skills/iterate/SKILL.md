@@ -13,7 +13,8 @@ license: CC-BY-4.0
 **Scope:** what the user names after the command. With nothing named, the code changed in this session, not the whole
 codebase.
 
-- Each round, a fresh subagent reviews the scope as it is now. It gets the code and the rules, not the earlier findings.
+- Each round, a fresh subagent loads the /wrds-influence skill and reviews the scope as it is now. Don't tell it the
+  earlier findings.
 - Before fixing a finding, prove it with a failing test or a concrete input that goes wrong. Drop it if you can't.
 - Keep behaviour and looks as they are, unless the finding is about them.
 
