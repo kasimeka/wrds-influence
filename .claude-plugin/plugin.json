@@ -1,7 +1,7 @@
 {
   "name": "wrds-influence",
   "displayName": "wrd's Influence",
-  "version": "1.11.1",
+  "version": "1.12.0",
   "description": "House style for structuring, writing and testing code: vertical slices, a functional core in an imperative shell, types that make invalid states unrepresentable, static allocation with bounded everything, strict toolchains, hermetic tests, phone apps, Maestro flows, building on upstream code, and swarm research before planning.",
   "author": {
     "name": "kasimeka",

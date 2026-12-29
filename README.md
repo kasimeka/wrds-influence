@@ -18,6 +18,9 @@ Three more are for some projects only:
 - `maestro`: end-to-end flows that hold on both platforms;
 - `upstream`: patches, forks, mods and ports of code that someone else owns.
 
+`/iterate [scope]` reviews code, fixes it and reviews it again, until only nitpicks are left. Only you can start it.
+Without a scope it takes the session's changes.
+
 `megaswarm-it` is for really hard or novel problems: a swarm of cheap subagents researches the web before you plan.
 
 Each is in [`skills/`](skills), in a folder of its name.
