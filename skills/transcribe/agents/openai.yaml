@@ -1,0 +1,3 @@
+interface:
+  display_name: "Transcribe"
+  short_description: "Write down a recording on this machine, then answer from it"

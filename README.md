@@ -23,6 +23,9 @@ Without a scope it takes the session's changes.
 
 `megaswarm-it` is for really hard or novel problems: a swarm of cheap subagents researches the web before you plan.
 
+`transcribe` writes down a voice message or a meeting with Whisper on your own machine, in any language, Egyptian Arabic
+with English in it included, and answers from it.
+
 Each is in [`skills/`](skills), in a folder of its name.
 
 ## Install
