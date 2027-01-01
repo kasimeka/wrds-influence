@@ -18,6 +18,8 @@ codebase.
 - Ask it for everything at once. It goes through the skill section by section, follows each piece of state to all that
   write and read it, and walks each path through failure, concurrency, a restart and old data. A few findings are no
   reason to stop, and it reports only once nothing in scope is left unread.
+- Ask it to step back as well and judge the whole, where there is something to say: whether the parts are cut in the
+  right places, which state or rule has too many owners, and which simpler shape would make several findings impossible.
 - Split a scope that one subagent cannot read whole, by feature, and run the parts together. Every round covers all of
   them.
 - Before fixing a finding, prove it with a failing test or a concrete input that goes wrong. Drop it if you can't.
